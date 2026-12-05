@@ -1,0 +1,20 @@
+{
+  "name": "techno-services-server",
+  "version": "1.0.0",
+  "description": "Express + MongoDB API server for Techno Services Pvt. Ltd. & Techno Cables Pvt. Ltd.",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "mongodb-memory-server": "^10.1.2",
+    "mongoose": "^8.8.4",
+    "nodemailer": "^6.9.16",
+    "nodemailer": "^6.9.16"
+  }
+}

@@ -1,0 +1,257 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+
+export default function Header() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const searchInputRef = useRef(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const timer = setTimeout(() => searchInputRef.current?.focus(), 60);
+    const controller = new AbortController();
+    fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data) => setResults(Array.isArray(data) ? data : []))
+      .catch(() => {});
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchOpen, query]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setSearchOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const closeAll = () => setMobileOpen(false);
+
+  return (
+    <>
+      <header className="site-header">
+        <div className="container header-inner">
+          <Link className="brand-logo" to="/" onClick={closeAll} aria-label="Techno Services Pvt. Ltd. Home">
+            <div className="brand-mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M3 18L10 6H14L7 18H3Z" fill="#ffffff" />
+                <path d="M11 18L16 9.5H20L15 18H11Z" fill="#E31837" />
+              </svg>
+            </div>
+            <div className="brand-text">
+              <span className="brand-name">
+                TECHNO <span>SERVICES</span>
+              </span>
+              <span className="brand-sub">Pvt. Ltd. &bull; Est. 1999</span>
+            </div>
+          </Link>
+
+          <nav className={`main-nav ${mobileOpen ? "open" : ""}`} aria-label="Primary Navigation">
+            <div className="nav-item">
+              <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/" onClick={closeAll}>
+                Home
+              </NavLink>
+            </div>
+
+            <div className="nav-item">
+              <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/solutions" onClick={closeAll}>
+                Solutions
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </NavLink>
+              <div className="dropdown-menu">
+                <div className="dropdown-label">Security &amp; Surveillance Modules</div>
+                <Link className="dropdown-link" to="/solutions#vms" onClick={closeAll}>
+                  <strong>Video Surveillance System (VMS)</strong>
+                  <span>IP/PTZ Cameras, Network Storage &amp; Video Walls</span>
+                </Link>
+                <Link className="dropdown-link" to="/solutions#acs" onClick={closeAll}>
+                  <strong>Access Control Systems</strong>
+                  <span>Biometric, RFID &amp; iButton Multi-Layer Access</span>
+                </Link>
+                <Link className="dropdown-link" to="/solutions#cuvss" onClick={closeAll}>
+                  <strong>Under Vehicle Surveillance (CUVSS)</strong>
+                  <span>High-Resolution Colour Undercarriage Inspection</span>
+                </Link>
+                <Link className="dropdown-link" to="/solutions#pids" onClick={closeAll}>
+                  <strong>Perimeter Intrusion Detection (PIDS)</strong>
+                  <span>Digital Microphonic Triboelectric Fence Sensors</span>
+                </Link>
+                <Link className="dropdown-link" to="/solutions#cod" onClick={closeAll}>
+                  <strong>Concealed Object Detection (COD)</strong>
+                  <span>GEN 2 Non-Contact Real-Time Body Screening</span>
+                </Link>
+                <Link className="dropdown-link" to="/solutions#network" onClick={closeAll}>
+                  <strong>Communication Backbone Network</strong>
+                  <span>FOC / Ethernet / Wireless &amp; Quick Reaction</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="nav-item">
+              <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/cables" onClick={closeAll}>
+                Techno Cables
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </NavLink>
+              <div className="dropdown-menu">
+                <div className="dropdown-label">Techno Cables Pvt. Ltd. (Est. 1986)</div>
+                <Link className="dropdown-link" to="/cables?category=coaxial" onClick={closeAll}>
+                  <strong>Coaxial, Twin-Axial &amp; Tri-Axial</strong>
+                  <span>RF Transmission up to 1.5 GHz &amp; PTFE</span>
+                </Link>
+                <Link className="dropdown-link" to="/cables?category=control" onClick={closeAll}>
+                  <strong>Flexible Control Cables</strong>
+                  <span>0.5 / 0.75 / 1.0 mm² (3 to 100 Cores)</span>
+                </Link>
+                <Link className="dropdown-link" to="/cables?category=instrumentation" onClick={closeAll}>
+                  <strong>Instrumentation &amp; Data Cables</strong>
+                  <span>Multi-Pair Screened &amp; Armoured</span>
+                </Link>
+                <Link className="dropdown-link" to="/cables?category=assemblies" onClick={closeAll}>
+                  <strong>RF &amp; NIM-CAMAC Cable Assemblies</strong>
+                  <span>Lemo / MINAX Connectorized Harnesses</span>
+                </Link>
+                <Link className="dropdown-link" to="/cables?category=ex-stock" onClick={closeAll}>
+                  <strong>Ex-Stock Specialty Cables</strong>
+                  <span>CCTV, Armoured, PTFE &amp; Multi-Core Stock</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="nav-item">
+              <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/clients" onClick={closeAll}>
+                Clients
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </NavLink>
+              <div className="dropdown-menu">
+                <div className="dropdown-label">Trusted Across Strategic Domains</div>
+                <Link className="dropdown-link" to="/clients?sector=defence" onClick={closeAll}>
+                  <strong>Defence &amp; Space Research</strong>
+                  <span>DRDO Labs (RCI, GAETEC, CHESS), ADRIN, SHAR</span>
+                </Link>
+                <Link className="dropdown-link" to="/clients?sector=energy" onClick={closeAll}>
+                  <strong>Energy, Oil &amp; Atomic</strong>
+                  <span>MRPL, IOCL, ECIL, NTRO</span>
+                </Link>
+                <Link className="dropdown-link" to="/clients?sector=industrial" onClick={closeAll}>
+                  <strong>Industrial &amp; Enterprise</strong>
+                  <span>BHEL-GE, ABB India, Schneider Electric &amp; More</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="nav-item">
+              <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/about" onClick={closeAll}>
+                About Us
+              </NavLink>
+            </div>
+
+            <div className="nav-item">
+              <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/contact" onClick={closeAll}>
+                Contact Us
+              </NavLink>
+            </div>
+          </nav>
+
+          <div className="header-actions">
+            <button
+              className="icon-btn"
+              type="button"
+              aria-label="Search site"
+              onClick={() => setSearchOpen(true)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </button>
+            <Link className="btn btn-primary header-cta" to="/contact">
+              Request Consultation
+            </Link>
+            <button
+              className="icon-btn mobile-toggle"
+              type="button"
+              aria-label="Toggle Menu"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((prev) => !prev)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {searchOpen && (
+        <div
+          className="search-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="searchModalTitle"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSearchOpen(false);
+          }}
+        >
+          <div className="search-modal__box">
+            <div className="search-modal__head">
+              <h3 id="searchModalTitle" style={{ fontSize: "1.15rem" }}>
+                Search Techno Services &amp; Techno Cables
+              </h3>
+              <button
+                className="icon-btn"
+                type="button"
+                aria-label="Close search"
+                onClick={() => setSearchOpen(false)}
+              >
+                &times;
+              </button>
+            </div>
+            <input
+              ref={searchInputRef}
+              className="search-modal__input"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search VMS, PIDS, CUVSS, RG 58/U, PTFE, DRDO, Pelco..."
+            />
+            <div className="search-results">
+              {results.length === 0 ? (
+                <div className="search-result-item">
+                  <span>No matching items found for "{query}"</span>
+                </div>
+              ) : (
+                results.map((item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className="search-result-item"
+                    style={{ border: "none", width: "100%", textAlign: "left" }}
+                    onClick={() => {
+                      setSearchOpen(false);
+                      navigate(item.route);
+                    }}
+                  >
+                    <strong>{item.title}</strong>
+                    <span>{item.category} &rarr;</span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
