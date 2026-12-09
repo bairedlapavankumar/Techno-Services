@@ -7,7 +7,7 @@ const cableProductSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ["coaxial", "control", "instrumentation", "assemblies", "ex-stock"]
+      enum: ["coaxial", "control", "instrumentation", "cctv-data", "coaxial-cctv", "assemblies", "ex-stock"]
     },
     title: { type: String, required: true },
     eyebrow: { type: String, required: true },

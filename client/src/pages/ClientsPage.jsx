@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PhotoSlot from "../components/PhotoSlot";
+import ApiStateBanner from "../components/ApiStateBanner";
+import http, { getApiErrorMessage } from "../api/http";
 
 const SECTOR_FILTERS = [
   { id: "all", label: "All Customers (18)" },
@@ -13,19 +15,28 @@ export default function ClientsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [sector, setSector] = useState(searchParams.get("sector") || "all");
   const [clients, setClients] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     setSector(searchParams.get("sector") || "all");
   }, [searchParams]);
 
-  useEffect(() => {
-    fetch(`/api/clients?sector=${encodeURIComponent(sector)}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data)) setClients(data);
+  const loadClients = useCallback(() => {
+    setLoading(true);
+    setError("");
+    http
+      .get("/api/clients", { params: { sector } })
+      .then((res) => {
+        if (Array.isArray(res.data)) setClients(res.data);
       })
-      .catch(() => {});
+      .catch((err) => setError(getApiErrorMessage(err)))
+      .finally(() => setLoading(false));
   }, [sector]);
+
+  useEffect(() => {
+    loadClients();
+  }, [loadClients]);
 
   const handleSector = (sec) => {
     setSector(sec);
@@ -68,8 +79,13 @@ export default function ClientsPage() {
             ))}
           </div>
 
-          {clients.length === 0 ? (
-            <div className="loading-banner">Loading client organizations from MongoDB...</div>
+          {loading || error || clients.length === 0 ? (
+            <ApiStateBanner
+              loading={loading}
+              error={error}
+              loadingText="Loading client organizations..."
+              onRetry={loadClients}
+            />
           ) : (
             <div className="clients-grid">
               {clients.map((cl) => (

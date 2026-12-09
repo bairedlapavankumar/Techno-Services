@@ -1,6 +1,9 @@
+import bcrypt from "bcryptjs";
 import Solution from "../models/Solution.js";
 import Client from "../models/Client.js";
 import CableProduct from "../models/CableProduct.js";
+import User from "../models/User.js";
+import { TECHNICAL_DATA } from "./technicalData.js";
 
 export const SOLUTIONS_SEED = [
   {
@@ -420,8 +423,78 @@ export const CABLES_SEED = [
     }
   },
   {
-    slug: "cable-assemblies",
+    slug: "cc-tv-cables-data",
     order: 4,
+    category: "cctv-data",
+    eyebrow: "Range of Cables • List D, C & B",
+    title: "CC TV Cables Data (PTFE, Armoured Multipair & Coaxial)",
+    description:
+      "Comprehensive CC TV & Speciality cable specifications covering PTFE/Teflon multi-core & shielded cables (List D), GI wire HT & composite co-axial cables, GI-armoured multi-pair/multi-core cables (List C), and 50Ω/75Ω/125Ω/150Ω coaxial, triaxial & Mu-Metal super-screened cables (List B).",
+    keySpecs: [
+      "List D — PTFE & Teflon Wires: RG 187/U 19-Core, AWG 22/24/28 SPC Braided & Al-Screened (up to 45 pairs)",
+      "Speciality Items: 1.6 mm GI Wire HT Cable (PP/HDPE) & Composite Co-Axial 2-Core Cable",
+      "List C — Armoured Multi-Pair/Core: 2 Pair, 2 Core, 7 Pair, 19 Core (1.06 sq mm) & 27 Pair GI Strip Armoured",
+      "List B — Co-Axial & Triaxial: RG 6/U, RG 11/U, RG 12/U (LCSO/Armoured), RG 58/U, RG 59/U, RG 62/U Vibration, RG 213/U–223/U & Super Screen Mu-Metal Tape"
+    ],
+    tableTitle: "CC TV Cables Data — Selected Specifications (Lists B, C & D)",
+    tableHeaders: ["List / Group", "Item / Cable Type", "Construction / Spec", "Stock Length (m)", "Ref Rate (₹/m)*"],
+    tableRows: [
+      ["List D (PTFE)", "RG 187/U Teflon 19 Core & AWG 22 9-Core SPC", "PTFE / SPC Shielded / PVC Sheathed", "37 m / 290 m", "₹250 – ₹360"],
+      ["List D (PTFE)", "AWG 24 26-Pair & 45-Pair PTFE SPC Shielded", "24/7/32 E PTFE SPC Shielded", "88 m / 43 m", "₹700 – ₹1,500"],
+      ["Speciality", "G.I. Wire HT Cable & Composite Co-Axial 2C", "1.6 mm GI/PP/HDPE & Composite 2C", "1,043 m / 1,030 m", "On Request"],
+      ["List C (Armoured)", "7 Pair & 27 Pair GI Armoured PVC Sheathed", "7/0.31 mm ATC LDPE Pair Taped Al-Scrnd", "500 m / 509 m", "₹30 – ₹150"],
+      ["List C (Armoured)", "19 Core PVC Sheathed GI Strip Armoured", "14/0.31 mm ATC LDPE Overall Al-Scrnd 1.06 sq mm", "500 m", "₹100"],
+      ["List B (Coaxial)", "RG 12/U Painted / Foam Armoured / LCSO", "7/0.40 mm ATC GI Armoured / Painted", "202 m / 502 m / 42 m", "₹60 – ₹70"],
+      ["List B (Triaxial)", "RG 58/U Triaxial & Multi-Braid (7/0.30 mm ATC)", "Double/Multi-Braid Low-Leakage Triaxial", "95 m / 585 m", "₹80 – ₹90"],
+      ["List B (Special)", "Super Screen Cable (Mu-Metal Tape) & RG 223/U 4-Core", "1/0.43 mm ATC Mu-Metal / 4-Core Coax", "162 m / 126 m", "₹300 – ₹600"]
+    ],
+    notes: [
+      "Full List B, C & D specifications sourced from Techno Cables CC TV Cables Data sheet (Ex-Hyderabad stock)."
+    ],
+    photoSlot: {
+      file: "/images/sol-cables.jpg",
+      badge: "CC TV Cables Data",
+      title: "PTFE, Armoured Multipair & Super-Screen Coaxial",
+      hint: "Recommended: 1200 x 900 px coiled PTFE & armoured CCTV cables"
+    }
+  },
+  {
+    slug: "coaxial-cctv-cables",
+    order: 5,
+    category: "coaxial-cctv",
+    eyebrow: "Range of Cables • Lists A & E",
+    title: "Coaxial / CC TV Cables (75Ω CCTV & Multi-Core Signal)",
+    description:
+      "Dedicated CCTV surveillance and multi-core/multi-pair signal transmission cables (Lists A & E), engineered for analog/IP CCTV backbones, digital FHPE pairs, FRLS inner-sheathed control, and GI-armoured field runs.",
+    keySpecs: [
+      "List A — 75Ω CC TV Cables: RG 6/U Foam, RG 11/U, RG 12/U (Painted/Armoured/LCSO), RG 59/U (Single/Double Braid), RG 187/U, RG 216/U, 2.5C-2V, 3C-2W & 5C-2V",
+      "List E — Digital FHPE Pairs: 2-Pair, 4-Pair, 5-Pair, 7-Pair, 8-Pair, 10-Pair & 16-Pair Individual/Overall Al-Screened (1/0.40 mm ATC)",
+      "List E — Multi-Core Signal & FRLS: 2-Core to 60-Core ATC/ABC PVC, XLPE & FRLS Sheathed (0.44 sq mm to 10 sq mm)",
+      "List E — Specialty Cores: 19/0.18 ATC HV Cable, 1.6 mm GI Wire HDPE HT Cable & Silk-Braided Audio/Signal Leads"
+    ],
+    tableTitle: "Coaxial / CC TV Cables — Key Series (Lists A & E)",
+    tableHeaders: ["List", "Item / Conductor Size", "Cores / Pairs & Shielding", "Outer Dia / Length", "Ref Rate (₹/m)*"],
+    tableRows: [
+      ["List A (CCTV)", "RG 6/U ATC Foam & Al-Scrnd Double Sheathed", "1/1.02 mm CCS / 1/0.81 mm ATC", "6.5–7.3 mm (167 m / 65 m)", "₹30 – ₹50"],
+      ["List A (CCTV)", "RG 59/U CCS / BC / Double Braid", "1/0.58 mm CCS/ATC + Al Tape/Braid", "6.1–8.2 mm (up to 608 m)", "₹30 – ₹70"],
+      ["List A (CCTV)", "2.5C-2V, 3C-2W & 5C-2V CCTV Cables", "1/0.40, 1/0.50, 1/0.81 mm ABC", "4.0 / 5.5 / 7.3 mm", "₹20 – ₹60"],
+      ["List E (FHPE)", "4-Pair, 10-Pair & 16-Pair Digital FHPE", "1/0.40 mm ATC Ind./Overall Al-Scrnd", "2,931 m / 1,000 m / 6,000 m", "₹32 – ₹110"],
+      ["List E (FRLS)", "1.5 sq mm 2-Core & 5-Core FRLS Sheathed", "7/0.52 mm ABC & 30/0.25 mm ATC Shielded", "2,520 m / 87 m", "₹25 – ₹50"],
+      ["List E (Power/Signal)", "60-Core ATC PVC & 10 sq mm 4-Core ABC", "14/0.20 mm ATC / 19/0.81 mm ABC", "50 m / 10 m", "₹120 – ₹250"]
+    ],
+    notes: [
+      "Available ex-stock in Hyderabad (subject to prior sale, GST extra). Request custom lengths or connectors via Contact Us."
+    ],
+    photoSlot: {
+      file: "/images/cables-coaxial.jpg",
+      badge: "Coaxial / CC TV Cables",
+      title: "75Ω CCTV Coaxial & Multi-Pair Signal Cables",
+      hint: "Recommended: 1200 x 900 px CCTV coaxial and screened multipair cables"
+    }
+  },
+  {
+    slug: "cable-assemblies",
+    order: 6,
     category: "assemblies",
     eyebrow: "RF & Nuclear Instrumentation Assemblies",
     title: "Connectorized RF & Multi-Core Cable Assemblies",
@@ -452,7 +525,7 @@ export const CABLES_SEED = [
   },
   {
     slug: "ex-stock-specialty",
-    order: 5,
+    order: 7,
     category: "ex-stock",
     eyebrow: "Ready Stock Ex-Hyderabad • Min Order ₹5,000",
     title: "Speciality Cables Available Ex-Stock",
@@ -552,7 +625,8 @@ export const TECHNO_CABLES_META = {
       fax: "",
       emails: ["vizag@technocables.com"]
     }
-  ]
+  ],
+  technicalData: TECHNICAL_DATA
 };
 
 export async function ensureSeeded() {
@@ -564,8 +638,29 @@ export async function ensureSeeded() {
     await Client.insertMany(CLIENTS_SEED);
     console.log(`[Seed] Inserted ${CLIENTS_SEED.length} Clients`);
   }
-  if ((await CableProduct.countDocuments()) === 0) {
-    await CableProduct.insertMany(CABLES_SEED);
-    console.log(`[Seed] Inserted ${CABLES_SEED.length} Cable Products`);
+  if (CABLES_SEED.length > 0) {
+    await CableProduct.bulkWrite(
+      CABLES_SEED.map((item) => ({
+        updateOne: {
+          filter: { slug: item.slug },
+          update: { $set: item },
+          upsert: true
+        }
+      }))
+    );
+    console.log(`[Seed] Synced ${CABLES_SEED.length} Cable Products`);
+  }
+  if ((await User.countDocuments({ role: "admin" })) === 0) {
+    const adminEmail = (process.env.ADMIN_EMAIL || "admin@technoindia.com").trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD || "TechnoAdmin@2026";
+    const adminName = (process.env.ADMIN_NAME || "Techno Administrator").trim();
+    const passwordHash = await bcrypt.hash(adminPassword, 10);
+    await User.create({
+      name: adminName,
+      email: adminEmail,
+      passwordHash,
+      role: "admin"
+    });
+    console.log(`[Seed] Created initial admin user (${adminEmail})`);
   }
 }

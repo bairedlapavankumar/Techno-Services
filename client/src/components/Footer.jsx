@@ -45,6 +45,7 @@ export default function Footer() {
               <li><Link to="/cables">Techno Cables Pvt. Ltd.</Link></li>
               <li><Link to="/cables?category=coaxial">RF Coaxial &amp; Tri-Axial Cables</Link></li>
               <li><Link to="/cables?category=ex-stock">Ex-Stock Specialty Cables</Link></li>
+              <li><Link to="/cables#technical-data">Technical Data (AWG &amp; Polymers)</Link></li>
               <li><Link to="/about">Group Background (1980)</Link></li>
               <li><Link to="/about#certifications">Pelco &amp; IBM Certifications</Link></li>
               <li><Link to="/clients">Our Clients (18)</Link></li>
@@ -80,6 +81,7 @@ export default function Footer() {
             <Link to="/cables">Techno Cables</Link>
             <Link to="/clients">Clients</Link>
             <Link to="/contact">Contact</Link>
+            <Link to="/admin/inquiries">Admin Portal</Link>
           </div>
         </div>
       </div>

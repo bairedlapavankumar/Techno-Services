@@ -11,6 +11,19 @@ export const ROUTING_MAP = {
   }
 };
 
+function escapeHtml(value = "") {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeHeaderValue(value = "") {
+  return String(value).replace(/[\r\n]+/g, " ").trim();
+}
+
 /**
  * Determine which company division and email addresses receive the inquiry
  * based on the selected solution/service.
@@ -24,7 +37,7 @@ export function resolveInquiryRouting(solution = "") {
 }
 
 export function buildMailtoUrl(inquiry, recipients) {
-  const subject = `[Website Inquiry] ${inquiry.solution} - ${inquiry.organization}`;
+  const subject = `[Website Inquiry] ${sanitizeHeaderValue(inquiry.solution)} - ${sanitizeHeaderValue(inquiry.organization)}`;
   const bodyLines = [
     `Name: ${inquiry.name}`,
     `Organization: ${inquiry.organization}`,
@@ -73,7 +86,7 @@ export async function sendInquiryEmail(inquiry) {
     auth: { user, pass }
   });
 
-  const subject = `[${routing.department} Inquiry] ${inquiry.solution} — ${inquiry.organization}`;
+  const subject = `[${routing.department} Inquiry] ${sanitizeHeaderValue(inquiry.solution)} — ${sanitizeHeaderValue(inquiry.organization)}`;
   const textBody = [
     `New Inquiry Submitted via Website`,
     `==================================`,
@@ -92,18 +105,18 @@ export async function sendInquiryEmail(inquiry) {
   const htmlBody = `
     <div style="font-family: Arial, sans-serif; max-width: 640px; color: #171718;">
       <div style="background: #0a0838; color: #fff; padding: 18px 24px; border-bottom: 4px solid #e31837;">
-        <h2 style="margin: 0; font-size: 18px;">${routing.department} — New Website Inquiry</h2>
+        <h2 style="margin: 0; font-size: 18px;">${escapeHtml(routing.department)} &mdash; New Website Inquiry</h2>
       </div>
       <div style="padding: 20px 24px; border: 1px solid #e2e2e7;">
-        <p><strong>Reference ID:</strong> ${inquiry._id}</p>
-        <p><strong>Requested Service:</strong> ${inquiry.solution}</p>
-        <p><strong>Name:</strong> ${inquiry.name}</p>
-        <p><strong>Organization:</strong> ${inquiry.organization}</p>
-        <p><strong>Email:</strong> <a href="mailto:${inquiry.email}">${inquiry.email}</a></p>
-        <p><strong>Phone:</strong> ${inquiry.phone}</p>
+        <p><strong>Reference ID:</strong> ${escapeHtml(inquiry._id)}</p>
+        <p><strong>Requested Service:</strong> ${escapeHtml(inquiry.solution)}</p>
+        <p><strong>Name:</strong> ${escapeHtml(inquiry.name)}</p>
+        <p><strong>Organization:</strong> ${escapeHtml(inquiry.organization)}</p>
+        <p><strong>Email:</strong> <a href="mailto:${escapeHtml(sanitizeHeaderValue(inquiry.email))}">${escapeHtml(inquiry.email)}</a></p>
+        <p><strong>Phone:</strong> ${escapeHtml(inquiry.phone)}</p>
         <hr style="border: none; border-top: 1px solid #e2e2e7; margin: 16px 0;" />
         <p><strong>Site Scope / Cable Specifications:</strong></p>
-        <p style="white-space: pre-line; background: #f6f2ea; padding: 12px; border-radius: 4px;">${inquiry.message || "(No additional details provided)"}</p>
+        <p style="white-space: pre-line; background: #f6f2ea; padding: 12px; border-radius: 4px;">${escapeHtml(inquiry.message || "(No additional details provided)")}</p>
       </div>
     </div>
   `;
@@ -112,7 +125,7 @@ export async function sendInquiryEmail(inquiry) {
     const info = await transporter.sendMail({
       from: process.env.SMTP_FROM?.trim() || `"${routing.department} Web Portal" <${user}>`,
       to: routing.recipients.join(", "),
-      replyTo: inquiry.email,
+      replyTo: sanitizeHeaderValue(inquiry.email),
       subject,
       text: textBody,
       html: htmlBody

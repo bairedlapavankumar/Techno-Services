@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PhotoSlot from "../components/PhotoSlot";
+import http, { getApiErrorMessage } from "../api/http";
 
 const SOLUTION_OPTIONS = [
   {
@@ -100,13 +101,8 @@ export default function ContactPage() {
     setSubmitting(true);
     setStatus(null);
     try {
-      const res = await fetch("/api/inquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, sourcePage: "contact" })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Unable to submit inquiry");
+      const res = await http.post("/api/inquiries", { ...form, sourcePage: "contact" });
+      const data = res.data;
 
       setStatus({
         type: "success",
@@ -127,7 +123,7 @@ export default function ContactPage() {
         message: ""
       });
     } catch (err) {
-      setStatus({ type: "error", text: err.message });
+      setStatus({ type: "error", text: getApiErrorMessage(err, "Unable to submit inquiry.") });
     } finally {
       setSubmitting(false);
     }

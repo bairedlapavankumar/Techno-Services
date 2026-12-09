@@ -1,22 +1,33 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import http from "../api/http";
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
+  const [searching, setSearching] = useState(false);
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen || searchOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen, searchOpen]);
 
   useEffect(() => {
     if (!searchOpen) return;
     const timer = setTimeout(() => searchInputRef.current?.focus(), 60);
     const controller = new AbortController();
-    fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
-      .then((r) => r.json())
-      .then((data) => setResults(Array.isArray(data) ? data : []))
-      .catch(() => {});
+    setSearching(true);
+    http
+      .get("/api/search", { params: { q: query }, signal: controller.signal })
+      .then((res) => setResults(Array.isArray(res.data) ? res.data : []))
+      .catch(() => {})
+      .finally(() => setSearching(false));
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -25,7 +36,10 @@ export default function Header() {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === "Escape") setSearchOpen(false);
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setMobileOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -103,26 +117,38 @@ export default function Header() {
                 </svg>
               </NavLink>
               <div className="dropdown-menu">
-                <div className="dropdown-label">Techno Cables Pvt. Ltd. (Est. 1986)</div>
+                <div className="dropdown-label">Range of Cables &amp; Technical Data</div>
                 <Link className="dropdown-link" to="/cables?category=coaxial" onClick={closeAll}>
-                  <strong>Coaxial, Twin-Axial &amp; Tri-Axial</strong>
+                  <strong>Coaxial Cables</strong>
                   <span>RF Transmission up to 1.5 GHz &amp; PTFE</span>
                 </Link>
                 <Link className="dropdown-link" to="/cables?category=control" onClick={closeAll}>
-                  <strong>Flexible Control Cables</strong>
+                  <strong>Control Cables</strong>
                   <span>0.5 / 0.75 / 1.0 mm² (3 to 100 Cores)</span>
                 </Link>
                 <Link className="dropdown-link" to="/cables?category=instrumentation" onClick={closeAll}>
-                  <strong>Instrumentation &amp; Data Cables</strong>
+                  <strong>Instrumentation Cables</strong>
                   <span>Multi-Pair Screened &amp; Armoured</span>
                 </Link>
+                <Link className="dropdown-link" to="/cables?category=cctv-data" onClick={closeAll}>
+                  <strong>CC TV Cables Data</strong>
+                  <span>PTFE, Armoured Multipair &amp; Triaxial (Lists B/C/D)</span>
+                </Link>
+                <Link className="dropdown-link" to="/cables?category=coaxial-cctv" onClick={closeAll}>
+                  <strong>Coaxial / CC TV Cables</strong>
+                  <span>75Ω CCTV &amp; Multi-Core Signal (Lists A &amp; E)</span>
+                </Link>
                 <Link className="dropdown-link" to="/cables?category=assemblies" onClick={closeAll}>
-                  <strong>RF &amp; NIM-CAMAC Cable Assemblies</strong>
-                  <span>Lemo / MINAX Connectorized Harnesses</span>
+                  <strong>Cable Assemblies</strong>
+                  <span>Lemo NIM-CAMAC / MINAX RF Harnesses</span>
                 </Link>
                 <Link className="dropdown-link" to="/cables?category=ex-stock" onClick={closeAll}>
                   <strong>Ex-Stock Specialty Cables</strong>
-                  <span>CCTV, Armoured, PTFE &amp; Multi-Core Stock</span>
+                  <span>Multi-Core, Multi-Pair &amp; Ready Stock</span>
+                </Link>
+                <Link className="dropdown-link" to="/cables#technical-data" onClick={closeAll}>
+                  <strong>Technical Data (H1&ndash;H8)</strong>
+                  <span>AWG, Basic Formulae, Construction &amp; Insulation</span>
                 </Link>
               </div>
             </div>
@@ -227,7 +253,11 @@ export default function Header() {
               placeholder="Search VMS, PIDS, CUVSS, RG 58/U, PTFE, DRDO, Pelco..."
             />
             <div className="search-results">
-              {results.length === 0 ? (
+              {searching && results.length === 0 ? (
+                <div className="search-result-item">
+                  <span>Searching database...</span>
+                </div>
+              ) : results.length === 0 ? (
                 <div className="search-result-item">
                   <span>No matching items found for "{query}"</span>
                 </div>

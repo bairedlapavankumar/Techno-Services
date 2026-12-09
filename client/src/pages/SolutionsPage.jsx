@@ -1,18 +1,29 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PhotoSlot from "../components/PhotoSlot";
+import ApiStateBanner from "../components/ApiStateBanner";
+import http, { getApiErrorMessage } from "../api/http";
 
 export default function SolutionsPage() {
   const [solutions, setSolutions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadSolutions = useCallback(() => {
+    setLoading(true);
+    setError("");
+    http
+      .get("/api/solutions")
+      .then((res) => {
+        if (Array.isArray(res.data)) setSolutions(res.data);
+      })
+      .catch((err) => setError(getApiErrorMessage(err)))
+      .finally(() => setLoading(false));
+  }, []);
 
   useEffect(() => {
-    fetch("/api/solutions")
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data)) setSolutions(data);
-      })
-      .catch(() => {});
-  }, []);
+    loadSolutions();
+  }, [loadSolutions]);
 
   return (
     <>
@@ -32,8 +43,15 @@ export default function SolutionsPage() {
       </section>
 
       <div className="container">
-        {solutions.length === 0 ? (
-          <div className="loading-banner">Loading security solutions from MongoDB...</div>
+        {loading || error || solutions.length === 0 ? (
+          <div style={{ padding: "48px 0" }}>
+            <ApiStateBanner
+              loading={loading}
+              error={error}
+              loadingText="Loading security solutions..."
+              onRetry={loadSolutions}
+            />
+          </div>
         ) : (
           solutions.map((sol, idx) => (
             <section className="solution-block" id={sol.slug} key={sol.slug}>

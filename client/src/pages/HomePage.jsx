@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PhotoSlot from "../components/PhotoSlot";
+import ApiStateBanner from "../components/ApiStateBanner";
+import http, { getApiErrorMessage } from "../api/http";
 
 const HERO_SLIDES = [
   {
@@ -58,18 +60,28 @@ export default function HomePage() {
   const [paused, setPaused] = useState(false);
   const [solutions, setSolutions] = useState([]);
   const [activeSlug, setActiveSlug] = useState("vms");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetch("/api/solutions")
-      .then((r) => r.json())
-      .then((data) => {
+  const loadSolutions = useCallback(() => {
+    setLoading(true);
+    setError("");
+    http
+      .get("/api/solutions")
+      .then((res) => {
+        const data = res.data;
         if (Array.isArray(data) && data.length) {
           setSolutions(data);
           setActiveSlug(data[0].slug);
         }
       })
-      .catch(() => {});
+      .catch((err) => setError(getApiErrorMessage(err)))
+      .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadSolutions();
+  }, [loadSolutions]);
 
   useEffect(() => {
     if (paused) return;
@@ -250,8 +262,13 @@ export default function HomePage() {
             Powered by live specifications from our engineering database—every module integrates seamlessly into a unified control room architecture.
           </p>
 
-          {solutions.length === 0 ? (
-            <div className="loading-banner">Loading security &amp; cable capabilities...</div>
+          {loading || error || solutions.length === 0 ? (
+            <ApiStateBanner
+              loading={loading}
+              error={error}
+              loadingText="Loading security & cable capabilities..."
+              onRetry={loadSolutions}
+            />
           ) : (
             <div className="capabilities-layout">
               <div className="cap-tabs" role="tablist" aria-label="Security Capabilities">
