@@ -4,6 +4,7 @@ import http from "../api/http";
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSubmenu, setMobileSubmenu] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -45,7 +46,14 @@ export default function Header() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const closeAll = () => setMobileOpen(false);
+  const closeAll = () => {
+    setMobileOpen(false);
+    setMobileSubmenu("");
+  };
+
+  const toggleSubmenu = (key) => {
+    setMobileSubmenu((prev) => (prev === key ? "" : key));
+  };
 
   return (
     <>
@@ -73,13 +81,26 @@ export default function Header() {
               </NavLink>
             </div>
 
-            <div className="nav-item">
-              <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/solutions" onClick={closeAll}>
-                Solutions
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </NavLink>
+            <div className={`nav-item ${mobileSubmenu === "solutions" ? "mobile-sub-open" : ""}`}>
+              <div className="nav-item-row">
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/solutions" onClick={closeAll}>
+                  Solutions
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </NavLink>
+                <button
+                  type="button"
+                  className="mobile-sub-toggle"
+                  aria-label="Toggle Solutions submenu"
+                  aria-expanded={mobileSubmenu === "solutions"}
+                  onClick={() => toggleSubmenu("solutions")}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
               <div className="dropdown-menu">
                 <div className="dropdown-label">Security &amp; Surveillance Modules</div>
                 <Link className="dropdown-link" to="/solutions#vms" onClick={closeAll}>
@@ -109,13 +130,26 @@ export default function Header() {
               </div>
             </div>
 
-            <div className="nav-item">
-              <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/cables" onClick={closeAll}>
-                Techno Cables
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </NavLink>
+            <div className={`nav-item ${mobileSubmenu === "cables" ? "mobile-sub-open" : ""}`}>
+              <div className="nav-item-row">
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/cables" onClick={closeAll}>
+                  Techno Cables
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </NavLink>
+                <button
+                  type="button"
+                  className="mobile-sub-toggle"
+                  aria-label="Toggle Techno Cables submenu"
+                  aria-expanded={mobileSubmenu === "cables"}
+                  onClick={() => toggleSubmenu("cables")}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
               <div className="dropdown-menu">
                 <div className="dropdown-label">Range of Cables &amp; Technical Data</div>
                 <Link className="dropdown-link" to="/cables?category=coaxial" onClick={closeAll}>
@@ -153,13 +187,26 @@ export default function Header() {
               </div>
             </div>
 
-            <div className="nav-item">
-              <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/clients" onClick={closeAll}>
-                Clients
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </NavLink>
+            <div className={`nav-item ${mobileSubmenu === "clients" ? "mobile-sub-open" : ""}`}>
+              <div className="nav-item-row">
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/clients" onClick={closeAll}>
+                  Clients
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </NavLink>
+                <button
+                  type="button"
+                  className="mobile-sub-toggle"
+                  aria-label="Toggle Clients submenu"
+                  aria-expanded={mobileSubmenu === "clients"}
+                  onClick={() => toggleSubmenu("clients")}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
               <div className="dropdown-menu">
                 <div className="dropdown-label">Trusted Across Strategic Domains</div>
                 <Link className="dropdown-link" to="/clients?sector=defence" onClick={closeAll}>
@@ -187,6 +234,15 @@ export default function Header() {
               <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/contact" onClick={closeAll}>
                 Contact Us
               </NavLink>
+            </div>
+
+            <div className="mobile-nav-cta">
+              <Link className="btn btn-primary" to="/contact" onClick={closeAll} style={{ width: "100%" }}>
+                Request Consultation
+              </Link>
+              <Link className="btn btn-outline-dark" to="/admin/inquiries" onClick={closeAll} style={{ width: "100%" }}>
+                Admin Portal
+              </Link>
             </div>
           </nav>
 

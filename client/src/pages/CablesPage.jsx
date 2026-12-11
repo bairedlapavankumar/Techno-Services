@@ -40,6 +40,7 @@ function SpecDataTable({ title, subtitle, headers, rows, note }) {
           </div>
         )}
       </div>
+      <div className="data-table-scroll-hint">Swipe table horizontally &harr;</div>
       <table className="data-table">
         <thead>
           <tr>
@@ -347,14 +348,7 @@ export default function CablesPage() {
               <article
                 key={prod.slug}
                 id={prod.slug}
-                style={{
-                  background: "#fff",
-                  border: "1px solid var(--border-light)",
-                  borderRadius: "var(--radius-card)",
-                  padding: 32,
-                  marginBottom: 28,
-                  boxShadow: "var(--shadow-sm)"
-                }}
+                className="cable-product-card"
               >
                 <div className="solution-grid">
                   <div>
@@ -383,7 +377,8 @@ export default function CablesPage() {
                 {prod.tableRows?.length > 0 && (
                   <div className="data-table-wrap">
                     <div className="data-table-title">{prod.tableTitle}</div>
-                    <table className="data-table">
+                    <div className="data-table-scroll-hint">Swipe table horizontally &harr;</div>
+      <table className="data-table">
                       <thead>
                         <tr>
                           {prod.tableHeaders.map((h, i) => (
@@ -445,26 +440,20 @@ export default function CablesPage() {
                 rows={tech.conductorsOverview.rows}
               />
 
-              <div style={{ marginTop: 28, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+              <div className="tech-controls-row" style={{ marginTop: 28 }}>
                 <div>
                   <h4 style={{ fontSize: "1.15rem" }}>{tech.awgCopperTable.title}</h4>
                   <span style={{ fontSize: "0.86rem", color: "var(--text-muted)" }}>
                     Showing {filteredAwgRows.length} of {totalAwgCount} conductor sizes.
                   </span>
                 </div>
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+                <div className="tech-controls-inputs">
                   <input
+                    className="tech-search-input"
                     type="search"
                     value={awgFilter}
                     onChange={(e) => setAwgFilter(e.target.value)}
                     placeholder="Filter AWG (24), mm² (1.50) or Ω/km..."
-                    style={{
-                      padding: "9px 13px",
-                      minWidth: 260,
-                      border: "1px solid #cfd0d6",
-                      borderRadius: "var(--radius-sharp)",
-                      fontSize: "0.88rem"
-                    }}
                   />
                   {!awgFilter.trim() && (
                     <button
@@ -673,7 +662,7 @@ export default function CablesPage() {
                 note={tech.insulationSummary.note}
               />
 
-              <div style={{ marginTop: 28, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <div className="tech-controls-row" style={{ marginTop: 28 }}>
                 <div className="filter-bar" style={{ marginBottom: 0 }}>
                   {INSULATION_FILTERS.map((f) => (
                     <button
@@ -686,31 +675,19 @@ export default function CablesPage() {
                     </button>
                   ))}
                 </div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <div className="tech-controls-inputs">
                   <input
+                    className="tech-search-input"
                     type="search"
                     value={insSearch}
                     onChange={(e) => setInsSearch(e.target.value)}
                     placeholder="Search polymer (PTFE, PVC, VPE...)"
-                    style={{
-                      padding: "9px 12px",
-                      minWidth: 220,
-                      border: "1px solid #cfd0d6",
-                      borderRadius: "var(--radius-sharp)",
-                      fontSize: "0.86rem"
-                    }}
                   />
                   <select
+                    className="tech-view-select"
                     aria-label="Insulation columns view"
                     value={insView}
                     onChange={(e) => setInsView(e.target.value)}
-                    style={{
-                      padding: "9px 12px",
-                      border: "1px solid #cfd0d6",
-                      borderRadius: "var(--radius-sharp)",
-                      fontSize: "0.86rem",
-                      fontWeight: 600
-                    }}
                   >
                     <option value="unified">Unified Electrical + Mechanical</option>
                     <option value="elec">Electrical &amp; Radiation Only (H7)</option>
