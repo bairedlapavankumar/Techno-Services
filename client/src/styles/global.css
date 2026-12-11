@@ -2431,3 +2431,31 @@ p {
     grid-template-columns: 1fr;
   }
 }
+
+.map-address-link {
+  display: inline-block;
+  color: inherit;
+  transition: color 0.2s ease;
+}
+
+.map-address-link:hover {
+  color: var(--brand-red);
+}
+
+.map-address-cue {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--brand-red);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.map-address-link--inverse:hover {
+  color: #ffffff;
+}
+
+.map-address-link--inverse .map-address-cue {
+  color: #ff6b81;
+}

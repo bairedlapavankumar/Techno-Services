@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import PhotoSlot from "../components/PhotoSlot";
 import ApiStateBanner from "../components/ApiStateBanner";
 import http, { getApiErrorMessage } from "../api/http";
+import { getGoogleMapsDirectionsUrl } from "../utils/maps";
 
 const CABLE_CATEGORIES = [
   { id: "all", label: "All Range of Cables (7)" },
@@ -778,7 +779,18 @@ export default function CablesPage() {
                 <div className="sector-card" key={idx}>
                   <div>
                     <h3 style={{ marginBottom: 10 }}>{office.title}</h3>
-                    <p style={{ fontSize: "0.9rem" }}>{office.address}</p>
+                    <p style={{ fontSize: "0.9rem" }}>
+                      <a
+                        className="map-address-link"
+                        href={getGoogleMapsDirectionsUrl(office.address)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Navigate to ${office.title} on Google Maps`}
+                      >
+                        {office.address}
+                        <span className="map-address-cue">Navigate in Google Maps &rarr;</span>
+                      </a>
+                    </p>
                     <p style={{ fontSize: "0.86rem", color: "var(--text-primary)", marginBottom: 6 }}>
                       <strong>Tel:</strong> {office.phone}
                       {office.fax && (

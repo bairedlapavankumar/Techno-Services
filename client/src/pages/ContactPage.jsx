@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PhotoSlot from "../components/PhotoSlot";
 import http, { getApiErrorMessage } from "../api/http";
+import { getGoogleMapsDirectionsUrl, HEAD_OFFICE_ADDRESS } from "../utils/maps";
 
 const SOLUTION_OPTIONS = [
   {
@@ -167,8 +168,17 @@ export default function ContactPage() {
                   <div>
                     <strong>Address</strong>
                     <div>
-                      9-1-164, 4th Floor, Amsri Plaza, S.D. Road,<br />
-                      Secunderabad &ndash; 500 003, India
+                      <a
+                        className="map-address-link"
+                        href={getGoogleMapsDirectionsUrl(HEAD_OFFICE_ADDRESS)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open in Google Maps for navigation"
+                      >
+                        9-1-164, 4th Floor, Amsri Plaza, S.D. Road,<br />
+                        Secunderabad &ndash; 500 003, India
+                        <span className="map-address-cue">Navigate in Google Maps &rarr;</span>
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -226,13 +236,21 @@ export default function ContactPage() {
             </div>
 
             <div style={{ marginTop: 24 }}>
-              <PhotoSlot
-                src="/images/office-secunderabad.jpg"
-                badge="Photo Slot • Office Location"
-                title="Amsri Plaza, S.D. Road, Secunderabad"
-                ratio="16x9"
-                variant="light"
-              />
+              <a
+                href={getGoogleMapsDirectionsUrl(HEAD_OFFICE_ADDRESS)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open Secunderabad Head Office in Google Maps"
+                style={{ display: "block" }}
+              >
+                <PhotoSlot
+                  src="/images/office-secunderabad.jpg"
+                  badge="Photo Slot • Office Location"
+                  title="Amsri Plaza, S.D. Road, Secunderabad"
+                  ratio="16x9"
+                  variant="light"
+                />
+              </a>
             </div>
           </div>
 

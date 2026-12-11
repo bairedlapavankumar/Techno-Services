@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { getGoogleMapsDirectionsUrl, HEAD_OFFICE_ADDRESS } from "../utils/maps";
 
 export default function Footer() {
   return (
@@ -56,8 +57,17 @@ export default function Footer() {
             <h4>Secunderabad Head Office</h4>
             <ul className="footer-links" style={{ color: "rgba(255,255,255,0.74)", fontSize: "0.88rem" }}>
               <li>
-                9-1-164, 4th Floor, Amsri Plaza, S.D. Road,<br />
-                Secunderabad &ndash; 500 003, India
+                <a
+                  className="map-address-link map-address-link--inverse"
+                  href={getGoogleMapsDirectionsUrl(HEAD_OFFICE_ADDRESS)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Navigate to Secunderabad Head Office on Google Maps"
+                >
+                  9-1-164, 4th Floor, Amsri Plaza, S.D. Road,<br />
+                  Secunderabad &ndash; 500 003, India
+                  <span className="map-address-cue">Navigate in Maps &rarr;</span>
+                </a>
               </li>
               <li>
                 Tel: <a href="tel:+914027701047">+91-40-27701047</a> / <a href="tel:+914027701282">27701282</a>
