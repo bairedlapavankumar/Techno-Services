@@ -4,7 +4,7 @@ export const HEAD_OFFICE_ADDRESS =
 function resolveMapDestination(address = "") {
   const normalized = String(address).toLowerCase();
   if (normalized.includes("amsri plaza")) {
-    return "Amsri Plaza, S.D. Road, Secunderabad, Telangana 500003, India";
+    return "Amsri Plaza, Sarojini Devi Rd, Regimental Bazaar, Shivaji Nagar, Secunderabad, Telangana 500003";
   }
   if (normalized.includes("mittal towers")) {
     return "Mittal Towers, M.G. Road, Bengaluru, Karnataka 560001, India";
