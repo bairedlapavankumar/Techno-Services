@@ -85,14 +85,13 @@ This repository supports **both** a unified Single-Project Vercel deployment (re
 - **Root Directory**: *(leave empty / `.`)*
 - **Framework Preset**: `Other` (uses root `vercel.json`)
 - **Environment Variables** (in Vercel Project → Settings → Environment Variables):
-  - `NODE_ENV` = `production`
   - `MONGODB_URI` = `mongodb+srv://...` *(your Atlas URI)*
   - `ALLOW_IN_MEMORY_DB` = `false`
   - `JWT_SECRET` = *(strong random 32+ char secret)*
   - `JWT_EXPIRES_IN` = `12h`
   - `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` *(optional if Atlas admin already seeded)*
   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` *(optional)*
-  - Do **not** set `VITE_API_URL` (leave unset so frontend calls `/api/...` on the exact same domain!).
+  - Do **not** set `NODE_ENV=production` manually on Vercel (Vercel sets it automatically at runtime; setting it at build time makes npm skip `vite` unless `--include=dev` is used), and do **not** set `VITE_API_URL`.
 
 ### Option B: Two Separate Vercel Projects (`server` + `client`)
 1. **Backend Project**: `Root Directory = server`, Framework = `Other` (uses `server/vercel.json` + `server/api/index.js`). Set `NODE_ENV`, `MONGODB_URI`, `ALLOW_IN_MEMORY_DB=false`, `JWT_SECRET`, `CLIENT_URL=https://<your-frontend>.vercel.app`.
