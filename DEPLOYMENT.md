@@ -74,3 +74,26 @@ After creating the Static Site, copy its `https://...onrender.com` URL back into
   - Record and keep all existing **MX**, **TXT (SPF)**, **DKIM (`_domainkey`)**, and **DMARC (`_dmarc`)** DNS records at your current registrar before pointing `A` (`@`) and `CNAME` (`www`) to Hostinger.
   - Only update web `A`/`CNAME` records (avoid blind nameserver swaps unless all mail DNS records are replicated verbatim first).
   - Enable Let's Encrypt / AutoSSL once DNS propagates, and update `CLIENT_URL` to include `https://yourdomain.com,https://www.yourdomain.com`.
+
+---
+
+## 5. Deploying Complete Frontend + Backend on Vercel
+
+This repository supports **both** a unified Single-Project Vercel deployment (recommended—same origin, zero CORS issues) and Two Separate Vercel Projects.
+
+### Option A: Single Vercel Project (Recommended)
+- **Root Directory**: *(leave empty / `.`)*
+- **Framework Preset**: `Other` (uses root `vercel.json`)
+- **Environment Variables** (in Vercel Project → Settings → Environment Variables):
+  - `NODE_ENV` = `production`
+  - `MONGODB_URI` = `mongodb+srv://...` *(your Atlas URI)*
+  - `ALLOW_IN_MEMORY_DB` = `false`
+  - `JWT_SECRET` = *(strong random 32+ char secret)*
+  - `JWT_EXPIRES_IN` = `12h`
+  - `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` *(optional if Atlas admin already seeded)*
+  - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` *(optional)*
+  - Do **not** set `VITE_API_URL` (leave unset so frontend calls `/api/...` on the exact same domain!).
+
+### Option B: Two Separate Vercel Projects (`server` + `client`)
+1. **Backend Project**: `Root Directory = server`, Framework = `Other` (uses `server/vercel.json` + `server/api/index.js`). Set `NODE_ENV`, `MONGODB_URI`, `ALLOW_IN_MEMORY_DB=false`, `JWT_SECRET`, `CLIENT_URL=https://<your-frontend>.vercel.app`.
+2. **Frontend Project**: `Root Directory = client`, Framework = `Vite` (uses `client/vercel.json`). Set `VITE_API_URL=https://<your-backend>.vercel.app`.

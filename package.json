@@ -2,6 +2,7 @@
   "name": "techno-services-mern",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "MERN Stack Website for Techno Services Pvt. Ltd. and Techno Cables Pvt. Ltd.",
   "engines": {
     "node": ">=18.18.0"

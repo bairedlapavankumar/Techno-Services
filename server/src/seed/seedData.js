@@ -638,7 +638,7 @@ export async function ensureSeeded() {
     await Client.insertMany(CLIENTS_SEED);
     console.log(`[Seed] Inserted ${CLIENTS_SEED.length} Clients`);
   }
-  if (CABLES_SEED.length > 0) {
+  if (CABLES_SEED.length > 0 && (await CableProduct.countDocuments()) < CABLES_SEED.length) {
     await CableProduct.bulkWrite(
       CABLES_SEED.map((item) => ({
         updateOne: {

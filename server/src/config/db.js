@@ -9,6 +9,10 @@ let connectionMode = "disconnected";
  * when ALLOW_IN_MEMORY_DB is not explicitly "false".
  */
 export async function connectDatabase() {
+  if (mongoose.connection.readyState === 1) {
+    return connectionMode;
+  }
+
   const isProd = process.env.NODE_ENV === "production";
   const allowInMemory = !isProd && String(process.env.ALLOW_IN_MEMORY_DB || "true").toLowerCase() !== "false";
   const envUri = process.env.MONGODB_URI?.trim();
@@ -21,7 +25,10 @@ export async function connectDatabase() {
   const safeLabel = targetUri.startsWith("mongodb+srv://") ? "atlas (mongodb+srv)" : "mongodb (external/local)";
 
   try {
-    await mongoose.connect(targetUri, { serverSelectionTimeoutMS: isProd ? 10000 : 3000 });
+    await mongoose.connect(targetUri, {
+      maxPoolSize: 5,
+      serverSelectionTimeoutMS: isProd ? 10000 : 3000
+    });
     connectionMode = safeLabel;
     console.log(`[MongoDB] Connected via ${connectionMode}`);
     return connectionMode;
